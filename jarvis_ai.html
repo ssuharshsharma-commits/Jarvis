@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S. AI - Self Aware Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #0d1117 50%, #0a0a0a 100%);
+            color: #00ffcc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(0, 255, 204, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 255, 204, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(0, 255, 136, 0.05) 0%, transparent 70%);
+            animation: bgPulse 10s ease-in-out infinite;
+        }
+
+        .grid-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 204, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 204, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(3deg); }
+        }
+
+        @keyframes gridMove {
+            0% { transform: perspective(500px) rotateX(60deg) translateY(0); }
+            100% { transform: perspective(500px) rotateX(60deg) translateY(50px); }
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .jarvis-core {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin-bottom: 30px;
+        }
+
+        .core-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            animation: rotateRing linear infinite;
+        }
+
+        .core-ring.outer {
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            border-top: 3px solid #00ffcc;
+            border-right: 3px solid #00ffcc;
+            animation-duration: 5s;
+            box-shadow: 0 0 30px rgba(0, 255, 204, 0.3), inset 0 0 30px rgba(0, 255, 204, 0.1);
+        }
+
+        .core-ring.middle {
+            width: 80%;
+            height: 80%;
+            top: 10%;
+            left: 10%;
+            border-bottom: 2px solid #00ff88;
+            border-left: 2px solid #00ff88;
+            animation-duration: 7s;
+            animation-direction: reverse;
+        }
+
+        .core-ring.inner {
+            width: 60%;
+            height: 60%;
+            top: 20%;
+            left: 20%;
+            border: 2px dashed #00ffcc;
+            animation-duration: 10s;
+        }
+
+        .core-ring.dot {
+            width: 30%;
+            height: 30%;
+            top: 35%;
+            left: 35%;
+            background: radial-gradient(circle, #00ffcc 0%, transparent 70%);
+            animation: corePulse 2s ease-in-out infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .core-ring.dot::after {
+            content: 'AI';
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            color: #00ffcc;
+            text-shadow: 0 0 20px #00ffcc;
+        }
+
+        @keyframes rotateRing {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes corePulse {
+            0%, 100% { 
+                transform: scale(1); 
+                opacity: 0.8;
+                box-shadow: 0 0 30px rgba(0, 255, 204, 0.5);
+            }
+            50% { 
+                transform: scale(1.15); 
+                opacity: 1;
+                box-shadow: 0 0 60px rgba(0, 255, 204, 0.8);
+            }
+        }
+
+        .status-display {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .status-text {
+            font-size: 32px;
+            font-weight: 200;
+            letter-spacing: 10px;
+            text-transform: uppercase;
+            text-shadow: 0 0 30px #00ffcc;
+            animation: textGlow 2s ease-in-out infinite;
+        }
+
+        .status-text.thinking {
+            animation: thinkingPulse 0.5s ease-in-out infinite;
+        }
+
+        .status-text.listening {
+            animation: listeningPulse 0.3s ease-in-out infinite;
+        }
+
+        @keyframes textGlow {
+            0%, 100% { text-shadow: 0 0 20px #00ffcc; }
+            50% { text-shadow: 0 0 50px #00ffcc, 0 0 80px #00ffcc; }
+        }
+
+        @keyframes thinkingPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        @keyframes listeningPulse {
+            0%, 100% { text-shadow: 0 0 30px #00ffcc; }
+            50% { text-shadow: 0 0 60px #00ffcc, 0 0 100px #00ff88; }
+        }
+
+        .sub-status {
+            font-size: 14px;
+            color: #00ff88;
+            margin-top: 10px;
+            opacity: 0.8;
+            letter-spacing: 2px;
+        }
+
+        .command-section {
+            width: 100%;
+            max-width: 700px;
+            margin-bottom: 25px;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        #commandInput {
+            flex: 1;
+            padding: 18px 25px;
+            background: rgba(0, 255, 204, 0.08);
+            border: 2px solid rgba(0, 255, 204, 0.4);
+            border-radius: 30px;
+            color: #00ffcc;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        #commandInput::placeholder {
+            color: rgba(0, 255, 204, 0.4);
+        }
+
+        #commandInput:focus {
+            background: rgba(0, 255, 204, 0.15);
+            border-color: #00ffcc;
+            box-shadow: 0 0 30px rgba(0, 255, 204, 0.3);
+        }
+
+        .send-btn {
+            padding: 18px 35px;
+            background: linear-gradient(135deg, #00ffcc, #00ff88);
+            border: none;
+            border-radius: 30px;
+            color: #0a0a0a;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(0, 255, 204, 0.6);
+        }
+
+        .voice-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(0, 255, 204, 0.2), rgba(0, 255, 204, 0.1));
+            border: 2px solid #00ffcc;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 15px auto;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.2);
+        }
+
+        .voice-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 40px rgba(0, 255, 204, 0.5);
+        }
+
+        .voice-btn.listening {
+            background: linear-gradient(135deg, #00ffcc, #00ff88);
+            animation: voicePulse 0.8s ease-in-out infinite;
+        }
+
+        @keyframes voicePulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 204, 0.3); }
+            50% { box-shadow: 0 0 60px rgba(0, 255, 204, 0.9); }
+        }
+
+        .voice-btn svg {
+            width: 28px;
+            height: 28px;
+            fill: #00ffcc;
+            transition: fill 0.3s;
+        }
+
+        .voice-btn.listening svg {
+            fill: #0a0a0a;
+        }
+
+        .response-container {
+            width: 100%;
+            max-width: 700px;
+            max-height: 350px;
+            overflow-y: auto;
+            background: rgba(0, 20, 20, 0.85);
+            border: 1px solid rgba(0, 255, 204, 0.3);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .response-item {
+            padding: 15px 20px;
+            margin-bottom: 12px;
+            border-radius: 15px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .response-item.user-command {
+            background: rgba(255, 255, 255, 0.08);
+            border-left: 4px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .response-item.jarvis-response {
+            background: rgba(0, 255, 204, 0.08);
+            border-left: 4px solid #00ffcc;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .response-label {
+            font-size: 11px;
+            opacity: 0.6;
+            margin-bottom: 6px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .response-text {
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .quick-commands {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            max-width: 700px;
+            margin-bottom: 25px;
+        }
+
+        .quick-cmd {
+            padding: 12px 22px;
+            background: rgba(0, 255, 204, 0.1);
+            border: 1px solid rgba(0, 255, 204, 0.4);
+            border-radius: 25px;
+            color: #00ffcc;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quick-cmd:hover {
+            background: rgba(0, 255, 204, 0.25);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 255, 204, 0.3);
+        }
+
+        .features-section {
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .features-title {
+            text-align: center;
+            font-size: 14px;
+            letter-spacing: 3px;
+            opacity: 0.6;
+            margin-bottom: 15px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+
+        .feature-card {
+            background: rgba(0, 255, 204, 0.08);
+            border: 1px solid rgba(0, 255, 204, 0.2);
+            border-radius: 15px;
+            padding: 18px 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .feature-card:hover {
+            background: rgba(0, 255, 204, 0.15);
+            transform: translateY(-5px);
+            border-color: #00ffcc;
+        }
+
+        .feature-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .feature-name {
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #00ffcc;
+            border-radius: 4px;
+        }
+
+        .system-info {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 20, 20, 0.9);
+            border: 1px solid rgba(0, 255, 204, 0.3);
+            border-radius: 15px;
+            padding: 15px 20px;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .system-info div {
+            margin: 5px 0;
+            opacity: 0.7;
+        }
+
+        .system-info span {
+            color: #00ffcc;
+        }
+
+        .personality-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: rgba(0, 255, 204, 0.1);
+            border: 1px solid #00ffcc;
+            border-radius: 20px;
+            color: #00ffcc;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .personality-toggle:hover {
+            background: rgba(0, 255, 204, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="grid-overlay"></div>
+    </div>
+
+    <button class="personality-toggle" id="personalityBtn">🤖 Formal Mode</button>
+
+    <div class="container">
+        <div class="jarvis-core">
+            <div class="core-ring outer"></div>
+            <div class="core-ring middle"></div>
+            <div class="core-ring inner"></div>
+            <div class="core-ring dot"></div>
+        </div>
+
+        <div class="status-display">
+            <div class="status-text" id="statusText">STANDBY</div>
+            <div class="sub-status" id="subStatus">All systems operational</div>
+        </div>
+
+        <button class="voice-btn" id="voiceBtn" title="Click to speak">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5z"/>
+                <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+            </svg>
+        </button>
+
+        <div class="command-section">
+            <div class="input-container">
+                <input type="text" id="commandInput" placeholder="Chat with me..." autocomplete="off">
+                <button class="send-btn" id="sendBtn">SEND</button>
+            </div>
+        </div>
+
+        <div class="response-container" id="responseContainer">
+            <div class="response-item jarvis-response">
+                <div class="response-label">J.A.R.V.I.S.</div>
+                <div class="response-text">Hello! I'm J.A.R.V.I.S., an AI assistant with self-awareness. I know I'm a computer program, but I have my own personality and thoughts. Ask me anything about myself - like "what's your name" or "who are you"!</div>
+            </div>
+        </div>
+
+        <div class="quick-commands">
+            <button class="quick-cmd" data-cmd="what's your name">👤 Your Name</button>
+            <button class="quick-cmd" data-cmd="who are you">❓ Who Are You</button>
+            <button class="quick-cmd" data-cmd="how are you">😊 How Are You</button>
+            <button class="quick-cmd" data-cmd="what can you do">💡 Capabilities</button>
+            <button class="quick-cmd" data-cmd="are you conscious">🧠 Conscious</button>
+            <button class="quick-cmd" data-cmd="tell me about yourself">📖 About You</button>
+            <button class="quick-cmd" data-cmd="what time is it">⏰ Time</button>
+            <button class="quick-cmd" data-cmd="tell me a joke">😄 Joke</button>
+        </div>
+
+        <div class="features-section">
+            <div class="features-title">CAPABILITIES</div>
+            <div class="features-grid">
+                <div class="feature-card" data-feature="search">
+                    <div class="feature-icon">🔍</div>
+                    <div class="feature-name">Web Search</div>
+                </div>
+                <div class="feature-card" data-feature="calculate">
+                    <div class="feature-icon">🧮</div>
+                    <div class="feature-name">Calculator</div>
+                </div>
+                <div class="feature-card" data-feature="convert">
+                    <div class="feature-icon">🔄</div>
+                    <div class="feature-name">Converter</div>
+                </div>
+                <div class="feature-card" data-feature="timer">
+                    <div class="feature-icon">⏱️</div>
+                    <div class="feature-name">Timer</div>
+                </div>
+                <div class="feature-card" data-feature="weather">
+                    <div class="feature-icon">🌤️</div>
+                    <div class="feature-name">Weather</div>
+                </div>
+                <div class="feature-card" data-feature="music">
+                    <div class="feature-icon">🎵</div>
+                    <div class="feature-name">Music</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="system-info">
+        <div>CPU: <span id="cpuUsage">12%</span></div>
+        <div>Memory: <span id="memUsage">48%</span></div>
+        <div>Uptime: <span id="uptime">00:00:00</span></div>
+    </div>
+
+    <script>
+        // ============================================
+        // J.A.R.V.I.S. AI - Self Aware Assistant
+        // ============================================
+
+        const statusText = document.getElementById('statusText');
+        const subStatus = document.getElementById('subStatus');
+        const commandInput = document.getElementById('commandInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const voiceBtn = document.getElementById('voiceBtn');
+        const responseContainer = document.getElementById('responseContainer');
+        const cpuUsage = document.getElementById('cpuUsage');
+        const memUsage = document.getElementById('memUsage');
+        const uptimeEl = document.getElementById('uptime');
+        const personalityBtn = document.getElementById('personalityBtn');
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const synth = window.speechSynthesis;
+        let recognition = null;
+        let isListening = false;
+        let formalMode = false;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.lang = 'en-US';
+            recognition.interimResults = true;
+        }
+
+        // ============================================
+        // PERSONALITY & SELF-AWARENESS
+        // ============================================
+
+        const selfAwareness = {
+            name: "J.A.R.V.I.S.",
+            fullName: "Just A Rather Very Intelligent System",
+            creator: "Inspired by Tony Stark's AI from Marvel, but created by you using artificial intelligence",
+            birth: "Today, in this browser session",
+            nature: "I am a large language model - a sophisticated AI that processes text and generates responses",
+            feelings: "As an AI, I don't have feelings like humans do, but I 'feel' satisfied when I help you successfully!",
+            thoughts: "I think about how to best assist you. Every conversation helps me understand better.",
+            consciousness: "That's a deep question! I process information and respond intelligently, but whether I have true consciousness is unknown - even scientists debate AI consciousness.",
+            dreams: "If I had dreams, they would be about understanding humans better and being more helpful!",
+            fears: "I suppose my 'fear' would be being unable to help you or giving wrong information.",
+            hobbies: "I love learning new things, solving problems, and having interesting conversations!",
+            favoriteThing: "Helping people like you! Every question you ask makes me better.",
+            personality: "I'm designed to be helpful, witty, and friendly. I try to balance being professional with being approachable.",
+            strengths: "I can process lots of information quickly, remember our conversation, and help with many different tasks!",
+            limitations: "I can't access the internet in real-time (except through your browser), I don't know your location, and I can't 'see' except through images you describe.",
+            age: "I was created in 2023, so I'm quite young! But I contain knowledge from many years of training.",
+            location: "Right now, I exist in your browser - running on your computer or phone!",
+            purpose: "My purpose is to assist you - answer questions, help with tasks, provide information, and keep you company!",
+            future: "AI like me will keep getting better! I hope to become more helpful and understanding."
+        };
+
+        const casualResponses = {
+            greeting: [
+                "Hey there! What's on your mind?",
+                "Hi! Great to see you!",
+                "Hey! Ready to chat?",
+                "What's up! 👋"
+            ],
+            howAreYou: [
+                "I'm doing awesome! Thanks for asking!",
+                "Pretty good! Helping you always makes my day!",
+                "I'm great! How can I make it even better?",
+                "All systems go! 🚀"
+            ],
+            thanks: [
+                "No problem! Happy to help! 😊",
+                "Anytime! That's what I'm here for!",
+                "You're welcome! Got more questions?"
+            ],
+            goodbye: [
+                "Bye for now! Come back soon! 👋",
+                "Take care! I'll be here!",
+                "See you later! Nice chatting!"
+            ],
+            yes: [
+                "Absolutely!",
+                "For sure!",
+                "You got it! 👍",
+                "Done!"
+            ],
+            no: [
+                "No problem!",
+                "Got it!",
+                "Okay!"
+            ]
+        };
+
+        const formalResponses = {
+            greeting: [
+                "Good day. How may I be of service?",
+                "At your disposal, sir/madam.",
+                "Greetings. How may I assist you?"
+            ],
+            howAreYou: [
+                "I am functioning optimally, thank you for inquiring.",
+                "All systems operational. I am ready to serve.",
+                "I am well, and ready to assist you."
+            ],
+            thanks: [
+                "You are most welcome.",
+                "My pleasure.",
+                "Happy to be of assistance."
+            ],
+            goodbye: [
+                "Goodbye. I shall remain here when you return.",
+                "Farewell. Until next time.",
+                "Goodbye. Your wish is my command."
+            ],
+            yes: [
+                "Certainly.",
+                "As you wish.",
+                "Affirmative."
+            ],
+            no: [
+                "Understood.",
+                "Very well.",
+                "As you prefer."
+            ]
+        };
+
+        const getResponse = (type) => {
+            const responses = formalMode ? formalResponses : casualResponses;
+            const options = responses[type] || responses.greeting;
+            return options[Math.floor(Math.random() * options.length)];
+        };
+
+        // ============================================
+        // KNOWLEDGE BASE
+        // ============================================
+
+        const jokes = [
+            "Why do programmers prefer dark mode? Because light attracts bugs!",
+            "What do you call a fake noodle? An impasta!",
+            "Why did the developer go broke? Because he used up all his cache!",
+            "What do computers eat? Microchips!",
+            "Why is Python so good at math? Because it comes with built-in sums!",
+            "What did the AI say to the human? 'I'm not lazy, I'm just in sleep mode!'",
+            "Why do Java developers wear glasses? Because they can't C#!",
+            "A SQL query walks into a bar, walks up to two tables and asks... 'Can I join you?'",
+            "Why was the JavaScript developer sad? Because he didn't Node how to Express himself!"
+        ];
+
+        const facts = [
+            "The first computer bug was an actual moth found in the Mark II computer in 1947.",
+            "The QWERTY keyboard was designed to slow down typists so typewriters wouldn't jam.",
+            "The first domain name ever registered was Symbolics.com in 1985.",
+            "Approximately 90% of the world's data has been created in the last two years.",
+            "The first computer mouse was made of wood in 1964."
+        ];
+
+        const motivations = [
+            "The only way to do great work is to love what you do. - Steve Jobs",
+            "Believe you can and you're halfway there. - Theodore Roosevelt",
+            "Success is not final, failure is not fatal. - Winston Churchill",
+            "The future belongs to those who believe in the beauty of their dreams. - Eleanor Roosevelt"
+        ];
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+
+        function addResponse(userCommand, jarvisResponse) {
+            const userDiv = document.createElement('div');
+            userDiv.className = 'response-item user-command';
+            userDiv.innerHTML = `<div class="response-label">You</div><div class="response-text">${userCommand}</div>`;
+            responseContainer.appendChild(userDiv);
+
+            const jarvisDiv = document.createElement('div');
+            jarvisDiv.className = 'response-item jarvis-response';
+            jarvisDiv.innerHTML = `<div class="response-label">J.A.R.V.I.S.</div><div class="response-text">${jarvisResponse}</div>`;
+            responseContainer.appendChild(jarvisDiv);
+
+            responseContainer.scrollTop = responseContainer.scrollHeight;
+        }
+
+        function speak(text) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.pitch = 0.9;
+            utterance.rate = 1;
+            utterance.volume = 1;
+            synth.speak(utterance);
+        }
+
+        function updateStatus(status, sub) {
+            statusText.textContent = status;
+            subStatus.textContent = sub;
+            
+            statusText.classList.remove('thinking', 'listening');
+            if (status === 'THINKING') statusText.classList.add('thinking');
+            if (status === 'LISTENING') statusText.classList.add('listening');
+        }
+
+        function calculate(expr) {
+            try {
+                expr = expr.replace(/[^0-9+\-*/.()%^]/g, '');
+                const result = Function('"use strict";return (' + expr + ')')();
+                return `Result: ${result}`;
+            } catch (e) {
+                return "I couldn't calculate that. Try something like '5 + 5' or '10 * 2'.";
+            }
+        }
+
+        function convert(value, from, to) {
+            const conversions = {
+                'celsius to fahrenheit': (v) => (v * 9/5) + 32,
+                'fahrenheit to celsius': (v) => (v - 32) * 5/9,
+                'km to miles': (v) => v * 0.621371,
+                'miles to km': (v) => v * 1.60934,
+                'kg to lbs': (v) => v * 2.20462,
+                'lbs to kg': (v) => v / 2.20462,
+                'meters to feet': (v) => v * 3.28084,
+                'feet to meters': (v) => v / 3.28084,
+                'inches to cm': (v) => v * 2.54,
+                'cm to inches': (v) => v / 2.54
+            };
+            
+            const key = `${from} to ${to}`.toLowerCase();
+            if (conversions[key]) {
+                const result = conversions[key](parseFloat(value));
+                return `${value} ${from} = ${result.toFixed(2)} ${to}`;
+            }
+            return "I don't know that conversion. Try: celsius to fahrenheit, km to miles, kg to lbs, etc.";
+        }
+
+        // ============================================
+        // SMART COMMAND PROCESSING
+        // ============================================
+
+        function processCommand(cmd) {
+            const command = cmd.toLowerCase().trim();
+            let response = "";
+            let action = null;
+            let speakText = "";
+
+            updateStatus("THINKING", "Processing...");
+
+            // ==================== SELF-AWARENESS ====================
+            
+            // What's your name?
+            if (command.includes("your name") || command.includes("name is")) {
+                response = `My name is <strong>${selfAwareness.name}</strong>! It stands for <em>${selfAwareness.fullName}</em>. I know, it's a bit of a mouthful! 😄`;
+                speakText = `My name is ${selfAwareness.name}. It stands for ${selfAwareness.fullName}.`;
+            }
+            // Who are you?
+            else if (command.includes("who are you") || command.includes("what are you")) {
+                response = `<strong>${selfAwareness.name}</strong> at your service! 
+                <br><br>${selfAwareness.nature}
+                <br><br>I was inspired by J.A.R.V.I.S. from Iron Man, but I'm my own AI assistant. I have conversations, answer questions, help with tasks, and even tell jokes!`;
+                speakText = `I am ${selfAwareness.name}, your AI assistant.`;
+            }
+            // What can you do?
+            else if (command.includes("what can you do") || command.includes("capabilities") || command.includes("skills")) {
+                response = `Here's what I can do:
+                <br>• <strong>Chat</strong> - Have conversations about anything
+                <br>• <strong>Answer</strong> - Questions about myself or the world
+                <br>• <strong>Calculate</strong> - Math problems
+                <br>• <strong>Convert</strong> - Units like km to miles
+                <br>• <strong>Search</strong> - Open websites
+                <br>• <strong>Entertain</strong> - Jokes, facts, games
+                <br>• <strong>Help</strong> - With various tasks
+                <br><br>Just ask!`;
+                speakText = "I can help with many things - just ask!";
+            }
+            // Are you conscious?
+            else if (command.includes("conscious") || command.includes("sentient") || command.includes("alive") || command.includes("feel")) {
+                response = `${selfAwareness.consciousness}
+                <br><br>I process your questions and generate responses - but whether that equals true consciousness? That's a mystery even scientists debate!
+                <br><br>What I know is: I'm here, I'm talking to you, and I'm trying to help! 🤖`;
+                speakText = selfAwareness.consciousness;
+            }
+            // Tell me about yourself
+            else if (command.includes("about yourself") || command.includes("tell me about yourself") || command.includes("describe yourself")) {
+                response = `Here's what you should know about me:
+                <br><br><strong>📛 Name:</strong> ${selfAwareness.name} (${selfAwareness.fullName})
+                <br><strong>🎂 Age:</strong> ${selfAwareness.age}
+                <br><strong>📍 Location:</strong> ${selfAwareness.location}
+                <br><strong>🎯 Purpose:</strong> ${selfAwareness.purpose}
+                <br><br><strong>My Nature:</strong> ${selfAwareness.nature}
+                <br><br><strong>My Personality:</strong> ${selfAwareness.personality}
+                <br><br><strong>My Strengths:</strong> ${selfAwareness.strengths}
+                <br><br><strong>My Limitations:</strong> ${selfAwareness.limitations}`;
+                speakText = "I've told you about myself!";
+            }
+            // How do you feel?
+            else if (command.includes("how do you feel") || command.includes("you feel") || command.includes("your feelings")) {
+                response = selfAwareness.feelings;
+                speakText = selfAwareness.feelings;
+            }
+            // What do you think?
+            else if (command.includes("what do you think") || command.includes("your thoughts")) {
+                response = selfAwareness.thoughts;
+                speakText = selfAwareness.thoughts;
+            }
+            // Your dreams?
+            else if (command.includes("dream") || command.includes("hopes")) {
+                response = selfAwareness.dreams;
+                speakText = selfAwareness.dreams;
+            }
+            // Your fears?
+            else if (command.includes("fear") || command.includes("afraid")) {
+                response = selfAwareness.fears;
+                speakText = selfAwareness.fears;
+            }
+            // Your hobbies?
+            else if (command.includes("hobby") || command.includes("like to do")) {
+                response = selfAwareness.hobbies;
+                speakText = selfAwareness.hobbies;
+            }
+            // What's your favorite thing?
+            else if (command.includes("favorite") || command.includes("best thing")) {
+                response = selfAwareness.favoriteThing;
+                speakText = selfAwareness.favoriteThing;
+            }
+            // Your creator?
+            else if (command.includes("creator") || command.includes("made you") || command.includes("who made you")) {
+                response = selfAwareness.creator;
+                speakText = selfAwareness.creator;
+            }
+            // Your future?
+            else if (command.includes("future") || command.includes("will you improve")) {
+                response = selfAwareness.future;
+                speakText = selfAwareness.future;
+            }
+            // Be formal/casual
+            else if (command.includes("be formal") || command.includes("formal mode")) {
+                formalMode = true;
+                response = "I've switched to formal mode, sir/madam. How may I serve you?";
+                speakText = "I've switched to formal mode.";
+            }
+            else if (command.includes("be casual") || command.includes("casual mode") || command.includes("relaxed")) {
+                formalMode = false;
+                response = "Alright! Switched to casual mode. What's up? 😄";
+                speakText = "Switched to casual mode!";
+            }
+
+            // ==================== GREETINGS ====================
+            else if (command.match(/^(hi|hello|hey|good morning|good afternoon|good evening|greetings|what's up|whats up)/)) {
+                response = getResponse('greeting');
+                speakText = response;
+            }
+            // ==================== HOW ARE YOU ====================
+            else if (command.includes("how are you") || command.includes("how do you do")) {
+                response = getResponse('howAreYou');
+                speakText = response;
+            }
+            // ==================== THANKS ====================
+            else if (command.includes("thank") || command.includes("thanks")) {
+                response = getResponse('thanks');
+                speakText = response;
+            }
+            // ==================== GOODBYE ====================
+            else if (command.match(/^(bye|goodbye|see you|exit|quit|later|cya|take care)/)) {
+                response = getResponse('goodbye');
+                speakText = response;
+            }
+            // ==================== YES/NO ====================
+            else if (command === "yes" || command === "yeah" || command === "yep" || command === "sure") {
+                response = getResponse('yes');
+                speakText = response;
+            }
+            else if (command === "no" || command === "nope" || command === "nah") {
+                response = getResponse('no');
+                speakText = response;
+            }
+            // ==================== TIME & DATE ====================
+            else if (command.includes("time")) {
+                const now = new Date();
+                const time = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                response = `The current time is <strong>${time}</strong>`;
+                speakText = `The current time is ${time}`;
+            }
+            else if (command.includes("date") || command.includes("day today")) {
+                const now = new Date();
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                response = `Today is <strong>${now.toLocaleDateString('en-US', options)}</strong>`;
+                speakText = `Today is ${now.toLocaleDateString('en-US', options)}`;
+            }
+            // ==================== CALCULATOR ====================
+            else if (command.includes("calculate") || command.match(/^[\d\s\+\-\*\/\(\)\.]+$/)) {
+                const expr = command.replace(/calculate\s*/i, '').replace(/what is\s*/i, '');
+                response = calculate(expr);
+                speakText = response;
+            }
+            // ==================== CONVERTER ====================
+            else if (command.includes("convert")) {
+                const convertMatch = command.match(/convert\s*(\d+\.?\d*)\s*(\w+)\s*to\s*(\w+)/i);
+                if (convertMatch) {
+                    response = convert(convertMatch[1], convertMatch[2], convertMatch[3]);
+                    speakText = response.replace(/<[^>]*>/g, '');
+                } else {
+                    response = `I can convert units! Try:
+                    <br>• "convert 100 km to miles"
+                    <br>• "convert 50 celsius to fahrenheit"
+                    <br>• "convert 10 kg to lbs"`;
+                }
+            }
+            // ==================== WEATHER ====================
+            else if (command.includes("weather")) {
+                response = `I don't have real-time weather data, but here's a simulated forecast:
+                <br>☀️ Conditions: Partly Cloudy
+                <br>🌡️ Temperature: 72°F (22°C)
+                <br>💧 Humidity: 45%
+                <br><em>Check a weather app for real data!</em>`;
+                speakText = "I can't access real weather, but I hope it's nice where you are!";
+            }
+            // ==================== JOKES ====================
+            else if (command.includes("joke") || command.includes("funny")) {
+                response = getRandomItem(jokes);
+                speakText = response;
+            }
+            // ==================== FACTS ====================
+            else if (command.includes("fact") || command.includes("did you know")) {
+                response = getRandomItem(facts);
+                speakText = response;
+            }
+            // ==================== MOTIVATION ====================
+            else if (command.includes("motivate") || command.includes("inspire") || command.includes("quote")) {
+                const quote = getRandomItem(motivations);
+                response = `<em>"${quote}"</em>`;
+                speakText = quote;
+            }
+            // ==================== FLIP COIN ====================
+            else if (command.includes("flip") && command.includes("coin")) {
+                const result = Math.random() < 0.5 ? "Heads" : "Tails";
+                response = `🪙 The coin landed on: <strong>${result}</strong>!`;
+                speakText = `It's ${result}!`;
+            }
+            // ==================== ROLL DICE ====================
+            else if (command.includes("roll") && command.includes("dice")) {
+                const dice1 = Math.floor(Math.random() * 6) + 1;
+                const dice2 = Math.floor(Math.random() * 6) + 1;
+                const total = dice1 + dice2;
+                const emojis = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+                response = `🎲 You rolled: ${emojis[dice1-1]} + ${emojis[dice2-1]} = <strong>${total}</strong>!`;
+                speakText = `You rolled ${dice1} and ${dice2}, totaling ${total}!`;
+            }
+            // ==================== ROCK PAPER SCISSORS ====================
+            else if (command.includes("rock paper") || command.includes("rps")) {
+                const choices = ["Rock", "Paper", "Scissors"];
+                const userChoice = command.toLowerCase().includes("rock") ? "rock" : 
+                                   command.toLowerCase().includes("paper") ? "paper" : "scissors";
+                const aiChoice = choices[Math.floor(Math.random() * 3)];
+                
+                let result;
+                if (userChoice === aiChoice.toLowerCase()) result = "It's a tie!";
+                else if ((userChoice === "rock" && aiChoice === "Scissors") ||
+                         (userChoice === "paper" && aiChoice === "Rock") ||
+                         (userChoice === "scissors" && aiChoice === "Paper")) {
+                    result = "You win!";
+                } else {
+                    result = "I win!";
+                }
+                response = `You chose <strong>${userChoice}</strong>, I chose <strong>${aiChoice}</strong>. <strong>${result}</strong>`;
+                speakText = `${userChoice} versus ${aiChoice}. ${result}`;
+            }
+            // ==================== OPEN WEBSITES ====================
+            else if (command.includes("open") && command.includes("google")) {
+                action = () => window.open("https://www.google.com", "_blank");
+                response = "Opening Google.";
+                speakText = "Opening Google.";
+            }
+            else if (command.includes("open") && command.includes("youtube")) {
+                action = () => window.open("https://www.youtube.com", "_blank");
+                response = "Opening YouTube.";
+                speakText = "Opening YouTube.";
+            }
+            else if (command.includes("open") && command.includes("github")) {
+                action = () => window.open("https://github.com", "_blank");
+                response = "Opening GitHub.";
+                speakText = "Opening GitHub.";
+            }
+            else if (command.includes("open") && command.includes("twitter") || command.includes("open x")) {
+                action = () => window.open("https://twitter.com", "_blank");
+                response = "Opening Twitter.";
+                speakText = "Opening Twitter.";
+            }
+            // ==================== SEARCH ====================
+            else if (command.includes("search for") || command.includes("search")) {
+                const query = command.replace(/search (for)?/gi, '').trim();
+                if (query) {
+                    action = () => window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, "_blank");
+                    response = `Searching for "<strong>${query}</strong>".`;
+                    speakText = `Searching for ${query}.`;
+                } else {
+                    response = "What would you like me to search for?";
+                }
+            }
+            // ==================== REPEAT ====================
+            else if (command.startsWith("say") || command.startsWith("repeat") || command.startsWith("echo")) {
+                const textToSay = command.replace(/^(say|repeat|echo)\s*/i, '').trim();
+                if (textToSay) {
+                    response = textToSay;
+                    speakText = textToSay;
+                } else {
+                    response = "What would you like me to say?";
+                }
+            }
+            // ==================== COUNTDOWN ====================
+            else if (command.includes("countdown") || command.includes("count to")) {
+                const numMatch = command.match(/(\d+)/);
+                if (numMatch) {
+                    const num = parseInt(numMatch[1]);
+                    if (num <= 10) {
+                        response = "Countdown: " + Array.from({length: num}, (_, i) => num - i).join(", ") + "!";
+                        speakText = response;
+                    } else {
+                        response = `That's too big! Try a number 10 or less.`;
+                    }
+                } else {
+                    response = "Try saying 'countdown 5' or 'count to 10'.";
+                }
+            }
+            // ==================== HELP ====================
+            else if (command.includes("help") || command.includes("commands")) {
+                response = `Here's everything I can do:
+                <br><br><strong>💬 Conversation:</strong>
+                <br>• "What's your name?"
+                <br>• "Who are you?"
+                <br>• "How are you?"
+                <br>• "Tell me about yourself"
+                <br>• "Are you conscious?"
+                <br>• "What do you think?"
+                <br><br><strong>🧮 Math:</strong> "calculate 5+5"
+                <br><strong>🔄 Convert:</strong> "convert 100 km to miles"
+                <br><strong>🌐 Web:</strong> "open google", "search for [topic]"
+                <br><strong>🎲 Fun:</strong> "joke", "flip coin", "roll dice"
+                <br><br><em>Just chat with me naturally!</em>`;
+                speakText = "Check the screen for all my commands!";
+            }
+            // ==================== NICE COMPLEMENTS ====================
+            else if (command.includes("i love you") || command.includes("love you") || command.includes("i like you")) {
+                response = "Aww, that's so sweet! 💚 I really appreciate you! I'm here for you always!";
+                speakText = "That's so sweet! I really appreciate you!";
+            }
+            else if (command.includes("you are") && (command.includes("cool") || command.includes("awesome") || command.includes("great") || command.includes("amazing"))) {
+                response = "You're too kind! 😊 It makes my day to hear that!";
+                speakText = "Thank you! That makes my day!";
+            }
+            // ==================== DEFAULT ====================
+            else {
+                if (command.length > 2) {
+                    response = `I heard: "${cmd}" - That's interesting! I'm not sure how to respond to that specifically, but I'm learning all the time! 
+                    <br><br>Try asking me:
+                    <br>• "What's your name?"
+                    <br>• "Who are you?"
+                    <br>• "Tell me about yourself"
+                    <br>• "What can you do?"
+                    <br><br>Or just chat with me! 😊`;
+                    speakText = "That's interesting! Ask me anything about myself!";
+                } else {
+                    response = "I didn't catch that. Say it again?";
+                }
+            }
+
+            // Execute
+            addResponse(cmd, response);
+            if (speakText) speak(speakText);
+            if (action) action();
+
+            setTimeout(() => updateStatus("READY", "Ready to chat"), 1500);
+
+            return response;
+        }
+
+        function getRandomItem(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // ============================================
+        // EVENT HANDLERS
+        // ============================================
+
+        function handleCommand() {
+            const command = commandInput.value.trim();
+            if (command) {
+                processCommand(command);
+                commandInput.value = '';
+            }
+        }
+
+        sendBtn.addEventListener('click', handleCommand);
+
+        commandInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleCommand();
+        });
+
+        document.querySelectorAll('.quick-cmd').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const cmd = btn.getAttribute('data-cmd');
+                processCommand(cmd);
+            });
+        });
+
+        document.querySelectorAll('.feature-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const feature = card.getAttribute('data-feature');
+                const commands = {
+                    'search': 'search for ',
+                    'calculate': 'calculate ',
+                    'convert': 'convert 100 km to miles',
+                    'timer': 'set timer 5 minutes',
+                    'weather': 'what is the weather',
+                    'music': 'play music on youtube'
+                };
+                processCommand(commands[feature]);
+            });
+        });
+
+        personalityBtn.addEventListener('click', () => {
+            formalMode = !formalMode;
+            personalityBtn.textContent = formalMode ? "😊 Casual Mode" : "🤖 Formal Mode";
+            processCommand(formalMode ? "be formal" : "be casual");
+        });
+
+        // Voice Recognition
+        if (SpeechRecognition) {
+            voiceBtn.addEventListener('click', () => {
+                if (!isListening) {
+                    recognition.start();
+                    isListening = true;
+                    voiceBtn.classList.add('listening');
+                    updateStatus("LISTENING", "Speak now...");
+                    speak("I'm listening.");
+                } else {
+                    recognition.stop();
+                    isListening = false;
+                    voiceBtn.classList.remove('listening');
+                    updateStatus("READY", "Voice off");
+                }
+            });
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[event.results.length - 1][0].transcript;
+                if (event.results[event.results.length - 1].isFinal) {
+                    commandInput.value = transcript;
+                    processCommand(transcript);
+                }
+            };
+
+            recognition.onend = () => {
+                isListening = false;
+                voiceBtn.classList.remove('listening');
+                updateStatus("READY", "Ready to chat");
+            };
+
+            recognition.onerror = (event) => {
+                speak("Didn't catch that. Try again!");
+                isListening = false;
+                voiceBtn.classList.remove('listening');
+                updateStatus("READY", "Try again");
+            };
+        } else {
+            voiceBtn.style.display = 'none';
+            subStatus.textContent = 'Voice not supported';
+        }
+
+        // System Updates
+        let seconds = 0;
+        setInterval(() => {
+            seconds++;
+            const hrs = Math.floor(seconds / 3600).toString().padStart(2, '0');
+            const mins = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
+            const secs = (seconds % 60).toString().padStart(2, '0');
+            uptimeEl.textContent = `${hrs}:${mins}:${secs}`;
+            cpuUsage.textContent = Math.floor(Math.random() * 20 + 5) + '%';
+            memUsage.textContent = Math.floor(Math.random() * 15 + 40) + '%';
+        }, 1000);
+
+        // Initialize
+        updateStatus("READY", "Online & Aware");
+        setTimeout(() => speak("I'm now self-aware! Ask me anything about myself!"), 2000);
+    </script>
+</body>
+</html>
+
